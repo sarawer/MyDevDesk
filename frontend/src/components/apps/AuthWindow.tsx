@@ -1,14 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, LogOut, CheckCircle, Shield, AlertCircle, Sparkles, Laptop } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useWindowStore } from '../../store/useWindowStore';
 
-export const AuthWindow: React.FC = () => {
+interface AuthWindowProps {
+  defaultMode?: 'login' | 'register';
+}
+
+export const AuthWindow: React.FC<AuthWindowProps> = ({ defaultMode = 'login' }) => {
   const { user, isAuthenticated, isGuestMode, setAuth, logout, enableGuestMode, error, setError, clearError } = useAuthStore();
   const { closeWindow } = useWindowStore();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(defaultMode);
   const [loading, setLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Form states
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
@@ -17,13 +22,18 @@ export const AuthWindow: React.FC = () => {
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
 
+  // Sync mode when defaultMode prop changes
+  useEffect(() => {
+    setMode(defaultMode);
+  }, [defaultMode]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
     setLoading(true);
 
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ usernameOrEmail, password }),
@@ -45,10 +55,11 @@ export const AuthWindow: React.FC = () => {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
+    setSuccessMessage(null);
     setLoading(true);
 
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, email, fullName, password }),
@@ -63,7 +74,13 @@ export const AuthWindow: React.FC = () => {
         throw new Error(data.message || data.error || 'Registration failed');
       }
 
-      setAuth(data.token, data.user);
+      // Show success message with user info
+      setSuccessMessage(`✅ Welcome, ${data.fullName || data.username}! Your workspace has been created successfully.`);
+      // Clear form
+      setUsername('');
+      setEmail('');
+      setFullName('');
+      setPassword('');
     } catch (err: any) {
       setError(err.message || 'Registration error');
     } finally {
@@ -134,6 +151,7 @@ export const AuthWindow: React.FC = () => {
           onClick={() => {
             setMode('login');
             clearError();
+            setSuccessMessage(null);
           }}
           className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
             mode === 'login' ? 'bg-sky-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-slate-200'
@@ -145,6 +163,7 @@ export const AuthWindow: React.FC = () => {
           onClick={() => {
             setMode('register');
             clearError();
+            setSuccessMessage(null);
           }}
           className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
             mode === 'register' ? 'bg-sky-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-slate-200'
@@ -158,6 +177,13 @@ export const AuthWindow: React.FC = () => {
         <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
           <AlertCircle size={15} className="shrink-0 text-rose-400" />
           <span>{error}</span>
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+          <CheckCircle size={15} className="shrink-0 text-emerald-400" />
+          <span>{successMessage}</span>
         </div>
       )}
 
@@ -269,4 +295,3 @@ export const AuthWindow: React.FC = () => {
     </div>
   );
 };
-

@@ -10,8 +10,12 @@ import {
   Server,
   ShieldCheck,
   Clock,
-  ExternalLink
+  ExternalLink,
+  UserPlus
 } from 'lucide-react';
+import { useWindowStore } from './store/useWindowStore';
+import { WindowFrame } from './components/window/WindowFrame';
+import { AuthWindow } from './components/apps/AuthWindow';
 
 interface AppIconProps {
   icon: React.ReactNode;
@@ -42,6 +46,7 @@ const DesktopIcon: React.FC<AppIconProps> = ({ icon, label, badge, onClick }) =>
 export default function App() {
   const [time, setTime] = useState<string>('');
   const [backendStatus, setBackendStatus] = useState<'checking' | 'connected' | 'disconnected'>('checking');
+  const { windows, openWindow } = useWindowStore();
 
   useEffect(() => {
     const updateTime = () => {
@@ -63,6 +68,37 @@ export default function App() {
       .catch(() => setBackendStatus('disconnected'));
   }, []);
 
+  // Helper to get the right component for each window
+  const renderWindowContent = (windowId: string) => {
+    switch (windowId) {
+      case 'auth':
+        return <AuthWindow defaultMode="login" />;
+      case 'register':
+        return <AuthWindow defaultMode="register" />;
+      default:
+        return (
+          <div className="flex items-center justify-center h-full text-slate-500 text-sm">
+            <p>🚧 Coming soon...</p>
+          </div>
+        );
+    }
+  };
+
+  // Helper to get icon for each window
+  const getWindowIcon = (windowId: string) => {
+    switch (windowId) {
+      case 'auth': return <ShieldCheck size={16} />;
+      case 'register': return <UserPlus size={16} />;
+      case 'notes': return <FileText size={16} />;
+      case 'deadlines': return <Calendar size={16} />;
+      case 'scratchpad': return <Code2 size={16} />;
+      case 'vault': return <FolderLock size={16} />;
+      case 'terminal': return <Terminal size={16} />;
+      case 'settings': return <Settings size={16} />;
+      default: return null;
+    }
+  };
+
   return (
     <div className="relative w-screen h-screen overflow-hidden flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100 font-sans">
       {/* Subtle Background Mesh Grid */}
@@ -76,13 +112,22 @@ export default function App() {
 
       {/* Desktop Main Area */}
       <main className="flex-1 p-6 grid grid-flow-col auto-cols-max grid-rows-6 gap-3 z-10">
-        <DesktopIcon icon={<FileText size={28} />} label="DevNotes" />
-        <DesktopIcon icon={<Calendar size={28} />} label="Deadlines" />
-        <DesktopIcon icon={<Code2 size={28} />} label="Scratchpad" badge="Monaco" />
-        <DesktopIcon icon={<FolderLock size={28} />} label="Cloud Vault" />
-        <DesktopIcon icon={<Terminal size={28} />} label="Terminal" />
-        <DesktopIcon icon={<Settings size={28} />} label="Settings" />
+        <DesktopIcon icon={<FileText size={28} />} label="DevNotes" onClick={() => openWindow('notes')} />
+        <DesktopIcon icon={<Calendar size={28} />} label="Deadlines" onClick={() => openWindow('deadlines')} />
+        <DesktopIcon icon={<Code2 size={28} />} label="Scratchpad" badge="Monaco" onClick={() => openWindow('scratchpad')} />
+        <DesktopIcon icon={<FolderLock size={28} />} label="Cloud Vault" onClick={() => openWindow('vault')} />
+        <DesktopIcon icon={<Terminal size={28} />} label="Terminal" onClick={() => openWindow('terminal')} />
+        <DesktopIcon icon={<Settings size={28} />} label="Settings" onClick={() => openWindow('settings')} />
+        <DesktopIcon icon={<UserPlus size={28} />} label="Register" onClick={() => openWindow('register')} />
+        <DesktopIcon icon={<ShieldCheck size={28} />} label="Sign In" onClick={() => openWindow('auth')} />
       </main>
+
+      {/* Render all open windows */}
+      {Object.values(windows).map((win) => (
+        <WindowFrame key={win.id} window={win} icon={getWindowIcon(win.id)}>
+          {renderWindowContent(win.id)}
+        </WindowFrame>
+      ))}
 
       {/* Floating System Architecture Card (Phase 1 Status) */}
       <section className="absolute top-8 right-8 w-96 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl shadow-2xl p-5 z-20">
@@ -156,4 +201,3 @@ export default function App() {
     </div>
   );
 }
-

@@ -101,6 +101,17 @@ const INITIAL_WINDOWS: Record<string, WindowItem> = {
     position: { x: 260, y: 130 },
     size: { width: 520, height: 420 },
   },
+  register: {
+    id: 'register',
+    title: 'Create Cloud Workspace',
+    iconName: 'UserPlus',
+    isOpen: false,
+    isMinimized: false,
+    isMaximized: false,
+    zIndex: 10,
+    position: { x: 300, y: 60 },
+    size: { width: 460, height: 560 },
+  },
 };
 
 export const useWindowStore = create<WindowState>((set, get) => ({
