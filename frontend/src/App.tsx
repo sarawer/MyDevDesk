@@ -10,7 +10,6 @@ import {
   Server,
   ShieldCheck,
   Clock,
-  ExternalLink,
   UserPlus
 } from 'lucide-react';
 import { useWindowStore } from './store/useWindowStore';

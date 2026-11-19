@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User, LogOut, CheckCircle, Shield, AlertCircle, Sparkles, Laptop } from 'lucide-react';
+import { LogOut, CheckCircle, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useWindowStore } from '../../store/useWindowStore';
 
@@ -8,7 +8,7 @@ interface AuthWindowProps {
 }
 
 export const AuthWindow: React.FC<AuthWindowProps> = ({ defaultMode = 'login' }) => {
-  const { user, isAuthenticated, isGuestMode, setAuth, logout, enableGuestMode, error, setError, clearError } = useAuthStore();
+  const { user, isAuthenticated, setAuth, logout, enableGuestMode, error, setError, clearError } = useAuthStore();
   const { closeWindow } = useWindowStore();
 
   const [mode, setMode] = useState<'login' | 'register'>(defaultMode);
@@ -44,9 +44,9 @@ export const AuthWindow: React.FC<AuthWindowProps> = ({ defaultMode = 'login' })
         throw new Error(data.message || data.error || 'Login failed');
       }
 
-      setAuth(data.token, data.user);
-    } catch (err: any) {
-      setError(err.message || 'Authentication error');
+      setAuth(null, data);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Authentication error');
     } finally {
       setLoading(false);
     }
@@ -111,7 +111,7 @@ export const AuthWindow: React.FC<AuthWindowProps> = ({ defaultMode = 'login' })
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400">Account Role:</span>
             <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-mono border border-emerald-500/20">
-              {user.role}
+              {user.role || 'USER'}
             </span>
           </div>
           <div className="flex items-center justify-between text-xs">

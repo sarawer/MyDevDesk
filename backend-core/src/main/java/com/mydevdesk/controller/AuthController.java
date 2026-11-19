@@ -1,5 +1,6 @@
 package com.mydevdesk.controller;
 
+import com.mydevdesk.dto.LoginRequest;
 import com.mydevdesk.dto.RegisterRequest;
 import com.mydevdesk.dto.UserResponse;
 import com.mydevdesk.service.AuthService;
@@ -18,6 +19,11 @@ public class AuthController {
     @PostMapping("/register")
     public UserResponse register(@Valid @RequestBody RegisterRequest registerRequest) {
         return authService.register(registerRequest);
+    }
+
+    @PostMapping("/login")
+    public UserResponse login(@Valid @RequestBody LoginRequest loginRequest) {
+        return authService.login(loginRequest);
     }
 
 }

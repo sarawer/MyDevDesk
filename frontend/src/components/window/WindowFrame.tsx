@@ -18,7 +18,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({ window: win, icon, chi
     initialY: win.position.y,
   });
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handleMouseDown = () => {
     bringToFront(win.id);
   };
 

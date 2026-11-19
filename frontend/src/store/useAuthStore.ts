@@ -5,7 +5,7 @@ export interface User {
   username: string;
   email: string;
   fullName: string;
-  role: string;
+  role?: string;
   avatarUrl?: string;
 }
 
@@ -16,7 +16,7 @@ interface AuthState {
   isGuestMode: boolean;
   isLoading: boolean;
   error: string | null;
-  setAuth: (token: string, user: User) => void;
+  setAuth: (token: string | null, user: User) => void;
   logout: () => void;
   enableGuestMode: () => void;
   clearError: () => void;
@@ -24,7 +24,7 @@ interface AuthState {
   initAuth: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: localStorage.getItem('mydevdesk_token'),
   isAuthenticated: false,
@@ -32,8 +32,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoading: false,
   error: null,
 
-  setAuth: (token: string, user: User) => {
-    localStorage.setItem('mydevdesk_token', token);
+  setAuth: (token: string | null, user: User) => {
+    if (token) {
+      localStorage.setItem('mydevdesk_token', token);
+    }
     set({
       token,
       user,
