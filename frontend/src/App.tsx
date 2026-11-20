@@ -13,6 +13,7 @@ import {
   UserPlus
 } from 'lucide-react';
 import { useWindowStore } from './store/useWindowStore';
+import { useAuthStore } from './store/useAuthStore';
 import { WindowFrame } from './components/window/WindowFrame';
 import { AuthWindow } from './components/apps/AuthWindow';
 
@@ -46,6 +47,11 @@ export default function App() {
   const [time, setTime] = useState<string>('');
   const [backendStatus, setBackendStatus] = useState<'checking' | 'connected' | 'disconnected'>('checking');
   const { windows, openWindow } = useWindowStore();
+  const initAuth = useAuthStore((state) => state.initAuth);
+
+  useEffect(() => {
+    void initAuth();
+  }, [initAuth]);
 
   useEffect(() => {
     const updateTime = () => {

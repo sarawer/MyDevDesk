@@ -1,5 +1,6 @@
 package com.mydevdesk.service;
 
+import com.mydevdesk.dto.AuthResponse;
 import com.mydevdesk.dto.LoginRequest;
 import com.mydevdesk.dto.RegisterRequest;
 import com.mydevdesk.dto.UserResponse;
@@ -17,7 +18,7 @@ import java.util.Optional;
 public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
+    private final JwtService jwtService;
 
 
     public UserResponse register(RegisterRequest registerRequest){
@@ -49,7 +50,7 @@ public class AuthService {
     }
 
 
-    public UserResponse login(LoginRequest loginRequest){
+    public AuthResponse login(LoginRequest loginRequest){
         boolean isEmail= EmailValidator.getInstance().isValid(loginRequest.getUsernameOrEmail());
         Optional<User> foundUser;
 
@@ -78,6 +79,17 @@ public class AuthService {
         userResponse.setEmail(user.getEmail());
         userResponse.setFullName(user.getFullName());
 
-        return userResponse;
+
+        String token=jwtService.generateToken(user.getUsername());
+        AuthResponse authResponse = new AuthResponse(token,userResponse);
+
+        return authResponse;
+    }
+
+    public User getUserByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found")
+                );
     }
 }

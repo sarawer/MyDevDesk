@@ -31,12 +31,15 @@ export const AuthWindow: React.FC<AuthWindowProps> = ({ defaultMode = 'login' })
     e.preventDefault();
     clearError();
     setLoading(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
 
     try {
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ usernameOrEmail, password }),
+        signal: controller.signal,
       });
 
       const data = await res.json();
@@ -44,10 +47,19 @@ export const AuthWindow: React.FC<AuthWindowProps> = ({ defaultMode = 'login' })
         throw new Error(data.message || data.error || 'Login failed');
       }
 
-      setAuth(null, data);
+      if (!data.token || !data.user) {
+        throw new Error('Login response is missing token or user');
+      }
+
+      setAuth(data.token, data.user);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Authentication error');
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setError('Login request timed out. Check that the backend is running.');
+      } else {
+        setError(err instanceof Error ? err.message : 'Authentication error');
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
